@@ -2388,18 +2388,101 @@ document.getElementById('btnShot').addEventListener('click', () => {
   a.click();
   showToast('Снимок сохранён', true);
 });
-document.getElementById('btnShare').addEventListener('click', async () => {
-  const url = buildShareUrl();
-  replaceHistoryUrl(url);
-  const title = document.title || '3D Viewer';
-  if (navigator.share) {
-    try { await navigator.share({ title, text: 'Посмотрите 3D-модель', url }); return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
+let shareModalPayload = { url: '', title: '', text: '', subtitle: '' };
+
+function buildMaxShareUrl(text) {
+  return 'https://max.ru/:share?text=' + encodeURIComponent(String(text || ''));
+}
+
+function openMaxShare(text) {
+  const link = document.createElement('a');
+  link.href = buildMaxShareUrl(text);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function openShareModal({ url, title, text, subtitle }) {
+  shareModalPayload = { url: url || '', title: title || '', text: text || '', subtitle: subtitle || '' };
+  const overlay = document.getElementById('shareModalOverlay');
+  const input = document.getElementById('shareModalLink');
+  const subtitleEl = document.getElementById('shareModalSubtitle');
+  const nativeBtn = document.getElementById('shareNative');
+  if (input) input.value = shareModalPayload.url;
+  if (subtitleEl) subtitleEl.textContent = shareModalPayload.subtitle || 'Ссылка с настройками и позицией камеры';
+  if (nativeBtn) nativeBtn.style.display = (navigator.share ? 'inline-flex' : 'none');
+  if (overlay) overlay.classList.add('show');
+}
+
+function closeShareModal() {
+  const overlay = document.getElementById('shareModalOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+async function copyShareLink() {
+  const input = document.getElementById('shareModalLink');
+  const value = input ? input.value : shareModalPayload.url;
+  if (!value) return;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      showToast('Ссылка скопирована', true);
+      return;
+    }
+  } catch (error) {
+    // Clipboard API may be unavailable in sandboxed iframes.
   }
   try {
-    await navigator.clipboard.writeText(url);
-    showToast('Ссылка с настройками и позицией скопирована', true);
-  } catch { prompt('Скопируйте ссылку вручную:', url); }
+    if (input) {
+      input.focus();
+      input.select();
+      input.setSelectionRange(0, input.value.length);
+    }
+    if (document.execCommand && document.execCommand('copy')) {
+      showToast('Ссылка скопирована', true);
+      return;
+    }
+  } catch (error) {
+    // Fall through to the manual prompt.
+  }
+  prompt('Скопируйте ссылку вручную:', value);
+}
+
+document.getElementById('shareToMax')?.addEventListener('click', () => {
+  if (!shareModalPayload.url) return;
+  const message = (shareModalPayload.text ? shareModalPayload.text + '\n' : '') + shareModalPayload.url;
+  openMaxShare(message);
+});
+document.getElementById('shareCopyLink')?.addEventListener('click', copyShareLink);
+document.getElementById('shareNative')?.addEventListener('click', async () => {
+  if (!navigator.share) return;
+  try {
+    await navigator.share({ title: shareModalPayload.title, text: shareModalPayload.text, url: shareModalPayload.url });
+  } catch (error) {
+    if (error && error.name === 'AbortError') return;
+    showToast('Не удалось открыть окно «Поделиться»', true);
+  }
+});
+document.getElementById('shareModalClose')?.addEventListener('click', closeShareModal);
+document.getElementById('shareModalCloseBtn')?.addEventListener('click', closeShareModal);
+document.getElementById('shareModalOverlay')?.addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeShareModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeShareModal();
+});
+
+document.getElementById('btnShare').addEventListener('click', () => {
+  const url = buildShareUrl();
+  replaceHistoryUrl(url);
+  openShareModal({
+    url,
+    title: document.title || '3D Viewer',
+    text: 'Посмотрите 3D-модель лестницы',
+    subtitle: 'Ссылка с настройками и позицией камеры'
+  });
 });
 document.getElementById('bgColor').addEventListener('input', (e) => {
   scene.background.set(e.target.value);
@@ -2638,6 +2721,16 @@ function closeClientSettingsModal() {
 document.getElementById('btnSavePos').addEventListener('click', () => openClientSettingsModal('save'));
 document.getElementById('btnSaveSend').addEventListener('click', () => openClientSettingsModal('send'));
 document.getElementById('clientSettingsCopy').addEventListener('click', copyClientSettingsLink);
+document.getElementById('clientSettingsShareMax')?.addEventListener('click', () => {
+  if (!clientSettingsFile) return;
+  const payload = clientSettingsFile.payload || {};
+  const project = payload.project || {};
+  const label = project.title
+    ? project.title + (project.number ? ' · ' + project.number : '')
+    : 'Настройки лестницы';
+  const message = 'Настройки лестницы ' + label + ' (код ' + (payload.requestId || '') + '): ' + (payload.url || '');
+  openMaxShare(message);
+});
 document.getElementById('clientSettingsDownload').addEventListener('click', downloadClientSettingsFile);
 document.getElementById('clientSettingsShareFile').addEventListener('click', shareClientSettingsFile);
 document.getElementById('clientSettingsCloseBtn').addEventListener('click', closeClientSettingsModal);
@@ -6789,17 +6882,14 @@ async function printOrderForm() {
 
 document.getElementById('orderDownload').addEventListener('click', printOrderForm);
 
-document.getElementById('orderShare').addEventListener('click', async () => {
+document.getElementById('orderShare').addEventListener('click', () => {
   const url = location.origin + location.pathname + location.search;
-  const title = 'Бланк заказа · ' + (document.title || '3D Viewer');
-  if (navigator.share) {
-    try { await navigator.share({ title, text: 'Бланк заказа лестницы', url }); return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast('Ссылка скопирована в буфер обмена', true);
-  } catch { prompt('Скопируйте ссылку вручную:', url); }
+  openShareModal({
+    url,
+    title: 'Бланк заказа · ' + (document.title || '3D Viewer'),
+    text: 'Бланк заказа лестницы',
+    subtitle: 'Ссылка на бланк заказа'
+  });
 });
 
 /* ═══════════════════════════════════════════════════════════════

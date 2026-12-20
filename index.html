@@ -274,6 +274,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn" id="clientSettingsCopy">📋 Скопировать ссылку</button>
+      <button class="btn max-share" id="clientSettingsShareMax" type="button">Поделиться в MAX</button>
       <button class="btn primary" id="clientSettingsDownload">📥 Скачать файл</button>
       <button class="btn" id="clientSettingsShareFile" style="display:none;">📤 Поделиться файлом</button>
       <button class="btn" id="clientSettingsCloseBtn">Закрыть</button>
@@ -350,6 +351,33 @@
     <div class="modal-footer">
       <button class="btn" id="techCardRefresh">↻ Пересчитать</button>
       <button class="btn" id="techCardCloseBtn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Модальное окно: Поделиться ═══ -->
+<div class="modal-overlay" id="shareModalOverlay">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <div>
+        <span class="title">🔗 Поделиться</span>
+        <span class="subtitle" id="shareModalSubtitle">Ссылка с настройками и позицией камеры</span>
+      </div>
+      <button class="modal-close" id="shareModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="client-settings-field" for="shareModalLink">Ссылка
+        <input type="text" id="shareModalLink" readonly autocomplete="off" spellcheck="false">
+      </label>
+      <div class="share-actions">
+        <button class="btn big max-share" id="shareToMax" type="button">Поделиться в MAX</button>
+        <button class="btn big" id="shareCopyLink" type="button">📋 Скопировать ссылку</button>
+        <button class="btn big" id="shareNative" type="button" style="display:none;">📤 Другие способы</button>
+      </div>
+      <div class="client-settings-note muted">MAX откроет экран «Отправить в MAX» с готовым сообщением и ссылкой.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="shareModalCloseBtn" type="button">Закрыть</button>
     </div>
   </div>
 </div>

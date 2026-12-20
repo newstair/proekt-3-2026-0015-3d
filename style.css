@@ -316,6 +316,12 @@
   .client-settings-note.muted{color:var(--muted);font-size:11px;}
   .client-settings-note.send{border-color:rgba(49,208,170,.4);background:rgba(49,208,170,.08);}
 
+  /* ═══ Поделиться ═══ */
+  .share-actions{display:flex;flex-direction:column;gap:8px;}
+  .share-actions .btn{width:100%;}
+  .btn.max-share{background:linear-gradient(135deg,#7b61ff,#3f8cff);border-color:rgba(123,97,255,.65);color:#fff;font-weight:700;}
+  .btn.max-share:hover{filter:brightness(1.08);}
+
   /* ═══ Смета (БЕЗ формул) ═══ */
   .price-cat{
     display:flex;flex-direction:column;gap:4px;padding:12px 14px;
