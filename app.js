@@ -2430,7 +2430,8 @@ function copyTextSilently(text) {
 function withShareVersion(url) {
   try {
     const parsed = new URL(url);
-    parsed.searchParams.set('v', '2');
+    if (parsed.pathname.endsWith('/')) parsed.pathname += 'index.html';
+    parsed.searchParams.set('v', '3');
     return parsed.href;
   } catch (error) {
     return url;
