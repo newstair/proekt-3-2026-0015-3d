@@ -2404,6 +2404,39 @@ function openMaxShare(text) {
   link.remove();
 }
 
+function copyTextSilently(text) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).catch(() => {});
+      return;
+    }
+  } catch (error) {
+    // Fallback below.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  } catch (error) {
+    // Clipboard is optional; MAX still receives the text via deep link.
+  }
+}
+
+function withShareVersion(url) {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('v', '2');
+    return parsed.href;
+  } catch (error) {
+    return url;
+  }
+}
+
 function openShareModal({ url, title, text, subtitle }) {
   shareModalPayload = { url: url || '', title: title || '', text: text || '', subtitle: subtitle || '' };
   const overlay = document.getElementById('shareModalOverlay');
@@ -2453,7 +2486,9 @@ async function copyShareLink() {
 document.getElementById('shareToMax')?.addEventListener('click', () => {
   if (!shareModalPayload.url) return;
   const message = (shareModalPayload.text ? shareModalPayload.text + '\n' : '') + shareModalPayload.url;
+  copyTextSilently(message);
   openMaxShare(message);
+  showToast('Текст скопирован. В MAX выберите чат и нажмите «Отправить»', true);
 });
 document.getElementById('shareCopyLink')?.addEventListener('click', copyShareLink);
 document.getElementById('shareNative')?.addEventListener('click', async () => {
@@ -2478,7 +2513,7 @@ document.getElementById('btnShare').addEventListener('click', () => {
   const url = buildShareUrl();
   replaceHistoryUrl(url);
   openShareModal({
-    url,
+    url: withShareVersion(url),
     title: document.title || '3D Viewer',
     text: 'Посмотрите 3D-модель лестницы',
     subtitle: 'Ссылка с настройками и позицией камеры'
@@ -2728,8 +2763,10 @@ document.getElementById('clientSettingsShareMax')?.addEventListener('click', () 
   const label = project.title
     ? project.title + (project.number ? ' · ' + project.number : '')
     : 'Настройки лестницы';
-  const message = 'Настройки лестницы ' + label + ' (код ' + (payload.requestId || '') + '): ' + (payload.url || '');
+  const message = 'Настройки лестницы ' + label + ' (код ' + (payload.requestId || '') + '): ' + withShareVersion(payload.url || '');
+  copyTextSilently(message);
   openMaxShare(message);
+  showToast('Текст скопирован. В MAX выберите чат и нажмите «Отправить»', true);
 });
 document.getElementById('clientSettingsDownload').addEventListener('click', downloadClientSettingsFile);
 document.getElementById('clientSettingsShareFile').addEventListener('click', shareClientSettingsFile);
@@ -6885,7 +6922,7 @@ document.getElementById('orderDownload').addEventListener('click', printOrderFor
 document.getElementById('orderShare').addEventListener('click', () => {
   const url = location.origin + location.pathname + location.search;
   openShareModal({
-    url,
+    url: withShareVersion(url),
     title: 'Бланк заказа · ' + (document.title || '3D Viewer'),
     text: 'Бланк заказа лестницы',
     subtitle: 'Ссылка на бланк заказа'
