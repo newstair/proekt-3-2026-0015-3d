@@ -2241,64 +2241,6 @@ function buildConfiguratorPanel() {
         addMasterBlock(stairGroup, 'Панели проёма', 'panels_' + floorPrefix, []);
       }
 
-      const visualEntries = [];
-      if ((classified.stair.treads || []).length) {
-        visualEntries.push(createVisualButton(
-          'el_' + floorPrefix + '_treads',
-          [floorPrefix + '_treads'],
-          CATEGORY_META.treads.icon,
-          CATEGORY_META.treads.label
-        ));
-      }
-      if ((classified.stair.welcome_steps || []).length) {
-        visualEntries.push(createVisualButton(
-          'el_' + floorPrefix + '_welcome_steps',
-          [floorPrefix + '_welcome_steps'],
-          CATEGORY_META.welcome_steps.icon,
-          CATEGORY_META.welcome_steps.label
-        ));
-      }
-      const stringerKeys = [];
-      if ((classified.stair.stringers || []).length) stringerKeys.push(floorPrefix + '_stringers');
-      if ((classified.stair.kosour || []).length) stringerKeys.push(floorPrefix + '_kosour');
-      if (stringerKeys.length) {
-        const label = stringerKeys.length === 2
-          ? 'Тетивы/косоуры'
-          : (stringerKeys[0].endsWith('_stringers') ? 'Тетивы' : 'Косоуры');
-        visualEntries.push(createVisualButton(
-          'el_' + floorPrefix + '_stringers_kosour',
-          stringerKeys,
-          '🏗',
-          label
-        ));
-      }
-      if ((classified.stair.handrail || []).length) {
-        visualEntries.push(createVisualButton(
-          'el_' + floorPrefix + '_handrail',
-          [floorPrefix + '_handrail'],
-          CATEGORY_META.handrail.icon,
-          CATEGORY_META.handrail.label
-        ));
-      }
-      if ((classified.stair.baluster || []).length) {
-        visualEntries.push(createVisualButton(
-          'el_' + floorPrefix + '_baluster',
-          [floorPrefix + '_baluster'],
-          CATEGORY_META.baluster.icon,
-          CATEGORY_META.baluster.label
-        ));
-      }
-      if (visualEntries.length) {
-        const subtitle = document.createElement('div');
-        subtitle.className = 'config-subtitle';
-        subtitle.textContent = 'Показ (не влияет на заказ)';
-        stairGroup.appendChild(subtitle);
-        const visual = document.createElement('div');
-        visual.className = 'config-details config-details-open';
-        addRows(visual, visualEntries);
-        stairGroup.appendChild(visual);
-      }
-
       if ((classified.stair.posts || []).length) {
         const note = document.createElement('div');
         note.className = 'config-note';
@@ -3416,8 +3358,13 @@ function buildColorPanel() {
 }
 
 function hasUsableMap(map) {
-  const image = map && map.image;
-  return !!(image && (image.width > 0 || image.height > 0));
+  if (!map) return false;
+  const image = map.image;
+  // TextureLoader создаёт Texture сразу, а image появляется только после загрузки.
+  // Пока image нет — сохраняем ссылку, иначе при восстановлении настроек текстура теряется.
+  if (!image) return true;
+  if (image.width > 0 || image.height > 0) return true;
+  return image.complete === false && Boolean(image.src);
 }
 
 function applyColor(categoryKey) {

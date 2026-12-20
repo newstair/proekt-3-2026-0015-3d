@@ -6,10 +6,22 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Проект 3-2026-0015 — 3D просмотр</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="3D-модель лестницы, расчёт и чертежи">
 <meta property="og:title" content="Проект 3-2026-0015 — 3D просмотр">
 <meta property="og:description" content="3D-модель лестницы, расчёт и чертежи">
-<meta property="og:image" content="logo.jpg">
+<meta property="og:image" content="https://newstair.github.io/proekt-3-2026-0015-3d/preview.png">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://newstair.github.io/proekt-3-2026-0015-3d/">
+<meta property="og:url" content="https://newstair.github.io/proekt-3-2026-0015-3d/">
+<meta property="og:site_name" content="Лигнариус">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:secure_url" content="https://newstair.github.io/proekt-3-2026-0015-3d/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Проект 3-2026-0015 — 3D просмотр">
+<meta name="twitter:description" content="3D-модель лестницы, расчёт и чертежи">
+<meta name="twitter:image" content="https://newstair.github.io/proekt-3-2026-0015-3d/preview.png">
 <link rel="stylesheet" href="style.css">
 <style id="client-mode">
   #btnTechCard, #btnAdminCost, .order-footer-check { display: none !important; }
@@ -59,95 +71,7 @@
       <span class="arrow">▶</span>
     </button>
     <div class="acc-body">
-
-      <!-- Лестница 1→2 -->
-      <div class="view-group">
-        <div class="view-group-title">Лестница 1→2</div>
-        <div class="row">
-          <button class="btn active" id="el_s1_treads"><span class="ico">🪵</span> Ступени</button>
-          <button class="btn active" id="el_s1_risers"><span class="ico">📐</span> Подступ.</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s1_stringers"><span class="ico">🏗</span> Тетивы</button>
-          <button class="btn active" id="el_s1_kosour"><span class="ico">📏</span> Косоуры</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s1_welcome_steps"><span class="ico">🌀</span> Пригл. ст.</button>
-          <button class="btn active" id="el_s1_welcome_risers"><span class="ico">🌀</span> Пригл. пд.</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s1_handrail"><span class="ico">➖</span> Поручень</button>
-          <button class="btn active" id="el_s1_baluster"><span class="ico">🪜</span> Балясины</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s1_posts"><span class="ico">🏛</span> Столбы</button>
-        </div>
-        <div class="row" id="container_s1_covering"></div>
-      </div>
-      <button class="btn active" id="el_s1_covering"><span class="ico">📏</span> Панель</button>
-      <!-- Лестница 2→3 -->
-      <div class="view-group">
-        <div class="view-group-title">Лестница 2→3</div>
-        <div class="row">
-          <button class="btn active" id="el_s2_treads"><span class="ico">🪵</span> Ступени</button>
-          <button class="btn active" id="el_s2_risers"><span class="ico">📐</span> Подступ.</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s2_stringers"><span class="ico">🏗</span> Тетивы</button>
-          <button class="btn active" id="el_s2_kosour"><span class="ico">📏</span> Косоуры</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s2_welcome_steps"><span class="ico">🌀</span> Пригл. ст.</button>
-          <button class="btn active" id="el_s2_welcome_risers"><span class="ico">🌀</span> Пригл. пд.</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s2_handrail"><span class="ico">➖</span> Поручень</button>
-          <button class="btn active" id="el_s2_baluster"><span class="ico">🪜</span> Балясины</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_s2_posts"><span class="ico">🏛</span> Столбы</button>
-        </div>
-        <button class="btn active" id="el_s2_covering"><span class="ico">📏</span> Панель</button>
-      </div>
-
-      <!-- Ограждение 2 этажа -->
-      <div class="view-group">
-        <div class="view-group-title">Ограждение 2 этажа</div>
-        <div class="row">
-          <button class="btn active" id="el_r2_posts"><span class="ico">🏛</span> Столбы</button>
-          <button class="btn active" id="el_r2_handrail"><span class="ico">➖</span> Поручень</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_r2_bottomrail"><span class="ico">🪵</span> Подбаляс.</button>
-          <button class="btn active" id="el_r2_baluster"><span class="ico">🪜</span> Балясины</button>
-        </div>
-      </div>
-
-      <!-- Ограждение 3 этажа -->
-      <div class="view-group">
-        <div class="view-group-title">Ограждение 3 этажа</div>
-        <div class="row">
-          <button class="btn active" id="el_r3_posts"><span class="ico">🏛</span> Столбы</button>
-          <button class="btn active" id="el_r3_handrail"><span class="ico">➖</span> Поручень</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="el_r3_bottomrail"><span class="ico">🪵</span> Подбаляс.</button>
-          <button class="btn active" id="el_r3_baluster"><span class="ico">🪜</span> Балясины</button>
-        </div>
-      </div>
-
-      <!-- Прочее -->
-      <div class="view-group">
-        <div class="view-group-title">Прочее</div>
-        <div class="row">
-          <button class="btn active" id="el_wall"><span class="ico">🧱</span> Стена</button>
-          <button class="btn active" id="el_opening"><span class="ico">🪟</span> Проём</button>
-          <button class="btn active" id="el_floor"><span class="ico">🌳</span> Пол</button>
-        </div>
-        <div class="row">
-          <button class="btn active" id="btnGlass"><span class="ico">◇</span> Стекло</button>
-        </div>
-      </div>
+      <div id="configuratorGroups"></div>
 
     </div>
   </div>
