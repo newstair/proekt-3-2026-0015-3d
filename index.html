@@ -44,11 +44,13 @@
 
 <button class="panel-toggle" id="panelToggle" title="Настройки" aria-label="Настройки">⚙</button>
 
-<aside class="panel hidden" id="panel">
+<aside class="panel open" id="panel">
 
   <button class="btn primary big" id="btnPrice">
-    <span class="ico">💰</span> Детали расчёта
+    <span class="ico">💰</span> Стоимость
   </button>
+
+  <div id="orderOptions" class="order-options"></div>
 
   <button class="btn big" id="btnOrder">
     <span class="ico">📄</span> Бланк заказа
@@ -69,7 +71,7 @@
      <!-- ═══ Настройки просмотра ═══ -->
   <div class="acc" id="accView">
     <button class="acc-header" type="button">
-      <span><span class="ico">👁</span> Конфигуратор</span>
+      <span><span class="ico">👁</span> Настройки помещения</span>
       <span class="arrow">▶</span>
     </button>
     <div class="acc-body">
@@ -234,12 +236,12 @@
 <!-- ═══ Toast ═══ -->
 <div class="toast" id="toast"></div>
 
-<!-- ═══ Модальное окно: Детали расчёта ═══ -->
+<!-- ═══ Модальное окно: Стоимость ═══ -->
 <div class="modal-overlay" id="priceModalOverlay">
   <div class="modal">
     <div class="modal-header">
       <div>
-        <span class="title">💰 Детали расчёта</span>
+        <span class="title">💰 Стоимость</span>
         <span class="subtitle" id="priceModalSubtitle">—</span>
       </div>
       <button class="modal-close" id="priceModalClose" aria-label="Закрыть">✕</button>

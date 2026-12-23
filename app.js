@@ -128,8 +128,7 @@ controls.autoRotateSpeed = 1.6;
 
 controls.addEventListener('start', () => {
   if (isMobile() && panelEl.classList.contains('open')) {
-    panelEl.classList.remove('open');
-    panelToggle.classList.remove('active');
+    setPanelOpen(false);
   }
 });
 
@@ -1400,8 +1399,7 @@ function setHumanMode(on) {
 
   // На телефоне панель закрываем, чтобы она не перекрывала место установки.
   if (on && isMobile()) {
-    panelEl.classList.remove('open');
-    panelToggle.classList.remove('active');
+    setPanelOpen(false);
   }
 }
 
@@ -1783,16 +1781,36 @@ canvas.addEventListener('pointerleave', () => { snapDot.visible = false; });
 /* ═══════════════════════════════════════════════════════════════
    ПАНЕЛЬ + АККОРДЕОНЫ
    ═══════════════════════════════════════════════════════════════ */
-if (isMobile()) {
-  panelEl.classList.remove('hidden');
-  panelEl.classList.remove('open');
-} else {
-  panelEl.classList.remove('hidden');
+const PANEL_OPEN_STORAGE_PREFIX = 'lignarius:panel-open:';
+function panelOpenStorageKey() {
+  return PANEL_OPEN_STORAGE_PREFIX + location.pathname;
 }
+function savePanelOpenState(open) {
+  try {
+    localStorage.setItem(panelOpenStorageKey(), open ? '1' : '0');
+  } catch (error) {
+    // localStorage may be unavailable in sandboxed iframes.
+  }
+}
+function setPanelOpen(open, persist = true) {
+  panelEl.classList.toggle('open', open);
+  panelToggle.classList.toggle('active', open);
+  if (persist) savePanelOpenState(open);
+}
+let initialPanelOpen = true;
+try {
+  const savedPanelState = localStorage.getItem(panelOpenStorageKey());
+  if (savedPanelState === '0') initialPanelOpen = false;
+} catch (error) {
+  initialPanelOpen = true;
+}
+panelEl.classList.remove('hidden');
+setPanelOpen(initialPanelOpen, false);
 
 panelToggle.addEventListener('click', () => {
   const isOpen = panelEl.classList.toggle('open');
   panelToggle.classList.toggle('active', isOpen);
+  savePanelOpenState(isOpen);
 });
 
 ['click', 'input', 'change'].forEach((eventName) => {
@@ -2210,56 +2228,53 @@ function buildConfiguratorPanel() {
   if (accBody.firstElementChild !== container) accBody.insertBefore(container, accBody.firstElementChild);
   container.innerHTML = '';
 
+  const orderOptions = document.getElementById('orderOptions');
+  if (orderOptions) orderOptions.innerHTML = '';
+  const masterContainer = orderOptions || container;
+
   if (!bomGroups || !bomGroups.length) {
     const note = document.createElement('div');
     note.className = 'panel-note';
     note.textContent = 'XML не загружен — группы элементов появятся после загрузки.';
     container.appendChild(note);
   } else {
+    let hasPosts = false;
     bomGroups.forEach((group) => {
       const classified = classifyBOMItems(group.items, group.floor);
       const floorPrefix = 's' + group.floor;
       const railPrefix = 'r' + (group.floor + 1);
 
-      const stairGroup = document.createElement('div');
-      stairGroup.className = 'view-group';
-      const stairTitle = document.createElement('div');
-      stairTitle.className = 'view-group-title';
-      stairTitle.textContent = 'Лестница ' + group.floor + '→' + (group.floor + 1);
-      stairGroup.appendChild(stairTitle);
-
       const riserKeys = [];
       if ((classified.stair.risers || []).length) riserKeys.push(floorPrefix + '_risers');
       if ((classified.stair.welcome_risers || []).length) riserKeys.push(floorPrefix + '_welcome_risers');
       if (riserKeys.length) {
-        addMasterBlock(stairGroup, 'Подступенки', 'risers_' + floorPrefix, []);
+        addMasterBlock(masterContainer, 'Подступенки', 'risers_' + floorPrefix, []);
       }
 
       const coveringKeys = [];
       if ((classified.stair.covering || []).length) coveringKeys.push(floorPrefix + '_covering');
       if (coveringKeys.length) {
-        addMasterBlock(stairGroup, 'Панели проёма', 'panels_' + floorPrefix, []);
+        addMasterBlock(masterContainer, 'Панели проёма', 'panels_' + floorPrefix, []);
       }
 
-      if ((classified.stair.posts || []).length) {
-        const note = document.createElement('div');
-        note.className = 'config-note';
-        note.textContent = 'Столбы лестницы — несущие, остаются в заказе.';
-        stairGroup.appendChild(note);
-      }
-
-      container.appendChild(stairGroup);
+      if ((classified.stair.posts || []).length) hasPosts = true;
 
       const hasRailing = RAILING_CATEGORIES.some((key) => (classified.railing[key] || []).length);
       if (hasRailing) {
         addMasterBlock(
-          container,
+          masterContainer,
           'Ограждение ' + (group.floor + 1) + ' этажа',
           'upperRailing_' + railPrefix,
           []
         );
       }
     });
+    if (hasPosts) {
+      const note = document.createElement('div');
+      note.className = 'config-note';
+      note.textContent = 'Столбы лестницы — несущие, остаются в заказе.';
+      masterContainer.appendChild(note);
+    }
   }
 
   const visualEntries = [

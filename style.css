@@ -38,6 +38,8 @@
   .panel.hidden{transform:translateX(calc(100% + 30px));opacity:0;pointer-events:none;}
 
   .row{display:flex;gap:8px;} .row > .btn{flex:1;}
+  .order-options{display:flex;flex-direction:column;gap:8px;}
+  .order-options:empty{display:none;}
   .config-master{width:100%;justify-content:flex-start;}
   .config-details{margin:4px 0 0 12px;padding-left:10px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
   .config-details-open{margin-left:0;padding-left:0;border-left:none;}
